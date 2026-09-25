@@ -1,0 +1,30 @@
+#!/bin/bash
+#SBATCH --job-name=abl_wo_grpo_1.7B
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --gres=gpu:4
+#SBATCH --account=<ACCOUNT>
+#SBATCH --time=16:00:00
+#SBATCH --mem=600G
+#SBATCH --output=slurm_%x_%j.log
+
+# Component ablation 'w/o GRPO (KD only)': DKLD with w = 1, GRPO term (policy loss and its KL penalty) removed.
+# Student Qwen/Qwen3-1.7B, teacher Qwen/Qwen3-8B.
+# Usage: for s in 10 20 30; do SEED=$s sbatch scripts_1.7B/ablation/wo_grpo.sh; done
+# Shared configuration: scripts/train_common.sh
+
+STUDENT="Qwen/Qwen3-1.7B"
+TEACHER="Qwen/Qwen3-8B"
+EXP_NAME="abl_wo_grpo_1.7B"
+METHOD_ARGS=(
+    --kd_kl_type dkd
+    --dkd_eps_mode dynamic  # eps_T = rho * max p_T, eps_S annealed eps_0 -> eps_1
+    --dkd_rho 0.1
+    --dkd_eps_start 0.01
+    --dkd_eps_end 0.001
+    --ppo_coef 0
+    --init_kl_coef 0
+)
+
+source "${REPO_ROOT}/scripts/train_common.sh"
