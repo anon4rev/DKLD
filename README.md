@@ -22,35 +22,35 @@ splits the candidates at every position into two regions and uses a different di
 
 | Region | Definition | Divergence |
 |:--|:--|:--|
-| **Mismatched** $G$ | $\{\,v : p_T(v) > \epsilon_T,\ p_S(v) < \epsilon_S\,\}$ | reverse KL |
-| **Matched** $M$ | $V \setminus G$ | forward KL |
+| **Mismatched** $G$ | $`\{ v : p_T(v) > \epsilon_T,\ p_S(v) < \epsilon_S \}`$ | reverse KL |
+| **Matched** $M$ | $`V \setminus G`$ | forward KL |
 
 The teacher threshold is relative, $\epsilon_T = \rho \cdot \max_u p_T(u)$, and the student
 threshold $\epsilon_S$ is annealed linearly from $\epsilon_0$ to $\epsilon_1$ over training.
-Defaults: $(\rho, \epsilon_0, \epsilon_1) = (0.1,\ 0.01,\ 0.001)$.
+Defaults: $`(\rho, \epsilon_0, \epsilon_1) = (0.1, 0.01, 0.001)`$.
 
 FKL decomposes exactly into a binary KL between the two region masses plus one within-region KL
 per region. DKLD keeps FKL for the binary term and the Matched Region, and switches the
 Mismatched Region to reverse KL (RKL):
 
-$$
+```math
 \mathcal{L}_{\mathrm{DKLD}}
 = \underbrace{\mathrm{KL}\big((r^T_M, r^T_G)\,\|\,(r^S_M, r^S_G)\big)}_{\text{binary, FKL}}
 + \underbrace{r^T_M\,\mathrm{KL}\big(\tilde p_M \,\|\, \tilde q_M\big)}_{\text{Matched, FKL}}
 + \underbrace{r^S_G\,\mathrm{KL}\big(\tilde q_G \,\|\, \tilde p_G\big)}_{\text{Mismatched, RKL}}
-$$
+```
 
-where $r^T_A$ and $r^S_A$ are the teacher and student masses of region $A$, and $\tilde p_A$,
-$\tilde q_A$ are the teacher and student distributions renormalized within $A$.
+where $r^T_A$ and $r^S_A$ are the teacher and student masses of region $A$, and $`\tilde p_A`$,
+$`\tilde q_A`$ are the teacher and student distributions renormalized within $A$.
 
 DKLD is added to GRPO on the same student rollouts. KD is applied only to correct rollouts and is
 scaled by the advantage-weighted gate $w(A) = \sigma(-A/\tau)$:
 
-$$
+```math
 \mathcal{L} = \mathcal{L}_{\mathrm{GRPO}}
 + \lambda_{\mathrm{KD}}\,\frac{1}{K}\sum_{i=1}^{K}
 \mathbf{1}[r_i > 0]\; w(A_i)\; \frac{1}{|y_i|}\sum_{t=1}^{|y_i|} \mathcal{L}^{(t)}_{\mathrm{DKLD}}
-$$
+```
 
 ## Pretrained Checkpoints
 
